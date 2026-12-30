@@ -11,7 +11,8 @@
 .env
 .env.*
 
-# Local build spec (contains the owner's setup details)
+# Local planning files (contain the owner's setup details)
+/PROJECT.md
 /docs/SPEC.md
 
 # Python
