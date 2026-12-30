@@ -15,6 +15,9 @@
 /PROJECT.md
 /docs/SPEC.md
 
+# The live notes folder (private note text)
+/HA Notes/
+
 # Python
 __pycache__/
 *.pyc
