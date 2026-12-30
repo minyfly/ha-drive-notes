@@ -1,1 +1,32 @@
-Always refer to the project.md file and keep it updated. 
+# Drive Notes: developer notes
+
+A Home Assistant custom integration that shows markdown notes from one Google Drive folder. See `README.md` for what it does and how to set it up.
+
+## Layout
+
+In `custom_components/drive_notes/`:
+
+- `api.py`: Google Drive client. Keep it free of Home Assistant logic.
+- `notes.py`: the rules that turn a folder listing into notes. No Home Assistant imports, so it can be tested on its own.
+- `coordinator.py` and `store.py`: polling, and the saved copy that survives a restart without Drive.
+- `sensor.py`, `binary_sensor.py` and `services.py`: entities and actions.
+- `config_flow.py` and `diagnostics.py`: setup screens and the diagnostics download.
+
+Tests use the fake Google Drive in `tests/conftest.py` and never contact Google.
+
+## Commands
+
+```sh
+uv sync --locked
+uv run pytest -n auto
+uv run ruff check .
+```
+
+Both checks must pass before a commit. Home Assistant's test tools need macOS or Linux.
+
+## Rules
+
+- This repo is public. Never commit keys, tokens, email addresses, Drive file or folder IDs, or real note text. Use made-up values in tests.
+- Never put the key, tokens, IDs or note text in logs, error messages or diagnostics.
+- Text in a note is shown as written. Never run templates in it.
+- When Drive can't be reached, keep showing the last text and mark it `stale`.
