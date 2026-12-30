@@ -1,0 +1,71 @@
+{
+  "title": "Drive Notes",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add the service account key",
+        "description": "Upload the JSON key file you downloaded from Google Cloud. Home Assistant keeps the key in its own configuration, which is also part of its backups.",
+        "data": {
+          "key_file": "JSON key file"
+        }
+      },
+      "folder": {
+        "title": "Share your notes folder",
+        "description": "In Google Drive, share your notes folder with this address as **Editor**:\n\n`{email}`\n\nThen paste the folder's link.",
+        "data": {
+          "folder": "Folder link or ID"
+        }
+      },
+      "view_only": {
+        "title": "The folder is view-only",
+        "description": "Notes will be shown, but they can't be edited from Home Assistant. To allow editing, change the access of `{email}` to **Editor** in Google Drive. You can do that now or later.\n\nSelect **Submit** to continue."
+      },
+      "reauth_confirm": {
+        "title": "Replace the service account key",
+        "description": "Google no longer accepts the key for Drive Notes. Create a new JSON key in Google Cloud and upload it here. Your notes and entities stay as they are.",
+        "data": {
+          "key_file": "JSON key file"
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "That file is not a service account JSON key.",
+      "upload_missing": "The upload was lost. Select the file again.",
+      "key_rejected": "Google rejected the key. It may have been deleted, or the file is damaged.",
+      "api_disabled": "The Google Drive API is not enabled in the key's Google Cloud project. Enable it, wait a few minutes and try again.",
+      "cannot_connect": "Google Drive can't be reached right now. Try again in a moment.",
+      "invalid_folder": "That does not look like a Drive folder link or ID.",
+      "folder_not_shared": "The folder was not found. Check the link, and that the folder is shared with the address above.",
+      "new_account_not_shared": "The new key works, but the notes folder is not shared with its account ({email}). Share the folder with that address as Editor, then upload the key again.",
+      "not_a_folder": "That link is for a file, not a folder.",
+      "folder_trashed": "That folder is in the trash. Restore it in Google Drive first."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Drive Notes options",
+        "data": {
+          "poll_interval": "Check Google Drive every"
+        },
+        "data_description": {
+          "poll_interval": "From 10 to 300 seconds. The default is 15."
+        }
+      }
+    }
+  },
+  "services": {
+    "refresh": {
+      "name": "Refresh notes",
+      "description": "Checks Google Drive for changes now, instead of waiting for the next regular check."
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Drive Notes is not set up or not running."
+    },
+    "refresh_failed": {
+      "message": "Couldn't refresh the notes. {reason}"
+    }
+  }
+}
