@@ -137,7 +137,9 @@ def test_folder_links(text):
     assert api.parse_folder(text) == "abc_DEF-1234567"
 
 
-@pytest.mark.parametrize("text", ["", "HA Notes", "https://example.invalid/", "a'b" * 9])
+@pytest.mark.parametrize(
+    "text", ["", "HA Notes", "https://example.invalid/", "a'b" * 9]
+)
 def test_not_a_folder_link(text):
     with pytest.raises(api.InvalidFolderError):
         api.parse_folder(text)

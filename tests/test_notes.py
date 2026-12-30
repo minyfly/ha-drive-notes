@@ -11,7 +11,9 @@ from custom_components.drive_notes.notes import NoteBook, is_note
 NOW = datetime(2026, 1, 1, 12, 0, tzinfo=UTC)
 
 
-def file(file_id, name="Menu.md", data=b"text", modified="2026-01-01T08:00:00Z", size=None):
+def file(
+    file_id, name="Menu.md", data=b"text", modified="2026-01-01T08:00:00Z", size=None
+):
     return DriveFile(
         id=file_id,
         name=name,

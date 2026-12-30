@@ -2,22 +2,94 @@
 
 Shows markdown notes from one Google Drive folder on a Home Assistant dashboard.
 
-**Status: not usable yet.** Only the Google access check exists so far.
+- Each `.md` file in the folder is one note and one sensor. To add a note, add a file and a card.
+- An edit in Drive normally shows on the dashboard in under a minute.
+- Home Assistant only makes outgoing connections. No public URL is needed.
+- If Google Drive can't be reached, the last text stays on the dashboard, even after a restart.
+
+**Status: beta, read-only.** Editing notes from a card is planned.
 
 ## Google setup (once)
 
 1. In [Google Cloud](https://console.cloud.google.com/), create a project and enable the **Google Drive API**.
 2. Under **IAM & Admin > Service Accounts**, create a service account. Give it no project roles.
-3. Open the service account, then **Keys > Add key > Create new key > JSON**. Keep the downloaded file private and out of this repo and out of any synced folder.
-4. In Google Drive, create a folder named `HA Notes`. Share it with the service account's email address as **Editor**.
+3. Open the service account, then **Keys > Add key > Create new key > JSON**. Keep the downloaded file private and out of any synced folder.
+4. In Google Drive, create a folder for your notes, such as `HA Notes`. Share it with the service account's email address as **Editor**.
+
+The service account can only reach what is shared with it, so use a folder that holds nothing but notes.
 
 If Google blocks step 3 or 4, an organization policy is probably the reason. Stop there; don't loosen the policy for this.
 
-## Check access
+## Install
 
-Needs [uv](https://docs.astral.sh/uv/). Create a throwaway file named `Stage0 Test.md` in the folder first. The check only ever changes that file.
+Needs Home Assistant 2026.10 or newer, and [HACS](https://www.hacs.xyz/).
 
-Set `DRIVE_NOTES_KEY_FILE` to the key's path and `DRIVE_NOTES_FOLDER_ID` to the folder's link or ID, then run:
+1. In HACS, open the menu and select **Custom repositories**. Add `https://github.com/minyfly/ha-drive-notes` with the type **Integration**.
+2. Download **Drive Notes** and restart Home Assistant. For a beta, turn on pre-releases for this repository in HACS.
+3. Go to **Settings > Devices & services > Add integration** and select **Drive Notes**.
+4. Upload the JSON key file, then paste the link of your notes folder.
+5. Delete the downloaded key file.
+
+## Show a note
+
+`Weekly Menu.md` becomes `sensor.drive_notes_weekly_menu`. Show it with a standard Markdown card:
+
+```yaml
+type: markdown
+title: Weekly Menu
+content: |
+  {{ state_attr('sensor.drive_notes_weekly_menu', 'content') }}
+  {% if is_state_attr('sensor.drive_notes_weekly_menu', 'status', 'stale') %}
+
+  *Can't reach Drive. Showing the last saved version.*
+  {% endif %}
+```
+
+Templates inside a note are shown as written; Home Assistant doesn't run them.
+
+### Which files count
+
+- Files directly in the folder whose name ends in `.md`, as UTF-8 text of up to 64 KB.
+- Not shown: names that start with `.` or `_`, `README.md`, `CLAUDE.md`, subfolders and Google Docs.
+
+### Sensor details
+
+The state is the time the file was last changed. The attributes are:
+
+| Attribute | Meaning |
+|---|---|
+| `content` | The text to show. It is not saved in the history database |
+| `status` | `ok`, `stale`, `removed` or `error` |
+| `status_message` | What is wrong when the status is not `ok` |
+| `stale_since` | The last time the note was known to be current. Only there while stale |
+| `filename` | The name of the file in Drive |
+| `can_edit` | Whether the file could be edited right now |
+
+- Renaming a file changes the sensor's name but keeps its entity ID.
+- Deleting a file shows a "removed" message. If the file isn't back within 7 days, the sensor is deleted.
+- `binary_sensor.drive_notes_connected` is off while the folder can't be read.
+
+### Check for changes now
+
+Drive is checked every 15 seconds. You can change that in the integration's options, from 10 to 300 seconds. The action `drive_notes.refresh` checks right away.
+
+## Your key and your notes
+
+- Home Assistant stores the key in its own configuration, so the key is also in your Home Assistant backups. The same goes for the last copy of each note.
+- If the key leaks, delete it in Google Cloud. Home Assistant then asks for a new one, and your notes and sensors stay as they are.
+- Everyone who can sign in to your Home Assistant can read the notes.
+- The diagnostics download leaves out the key, the account's email address, folder and file IDs, file names and note text.
+
+## Development
+
+Needs [uv](https://docs.astral.sh/uv/) on macOS or Linux; Home Assistant's test tools don't run on Windows.
+
+```sh
+uv run pytest -n auto
+uv run ruff check .
+```
+
+`tools/check_drive_access.py` checks a service account's access without Home Assistant. Create a throwaway file named `Stage0 Test.md` in the folder first; the check only ever changes that file. Set `DRIVE_NOTES_KEY_FILE` to the key's path and `DRIVE_NOTES_FOLDER_ID` to the folder's link or ID, then run:
 
 | Command | What it proves |
 |---|---|
@@ -26,18 +98,6 @@ Set `DRIVE_NOTES_KEY_FILE` to the key's path and `DRIVE_NOTES_FOLDER_ID` to the 
 | `uv run tools/check_drive_access.py update` | The test file can be changed |
 | `uv run tools/check_drive_access.py outside FILE_LINK` | A private file outside the folder can't be opened |
 | `uv run tools/check_drive_access.py watch` | Whether edits keep the file ID, and how long they take to arrive |
-
-To time a save exactly while `watch` runs, add a time marker from the Mac:
-
-```sh
-echo "stage0-saved $(date +%s)" >> "/path/to/HA Notes/Stage0 Test.md"
-```
-
-## Tests
-
-```sh
-uv run --no-project --with pytest --with "pyjwt[crypto]" pytest
-```
 
 ## License
 
