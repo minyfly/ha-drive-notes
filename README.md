@@ -7,7 +7,7 @@ Shows markdown notes from one Google Drive folder on a Home Assistant dashboard.
 - Home Assistant only makes outgoing connections. No public URL is needed.
 - If Google Drive can't be reached, the last text stays on the dashboard, even after a restart.
 
-**Status: beta, read-only.** Editing notes from a card is planned.
+**Status: read-only.** Editing notes from a card is planned.
 
 ## Google setup (once)
 
@@ -22,13 +22,17 @@ If Google blocks step 3 or 4, an organization policy is probably the reason. Sto
 
 ## Install
 
-Needs Home Assistant 2026.10 or newer, and [HACS](https://www.hacs.xyz/).
+Needs Home Assistant 2026.10 or newer. From 2026.11 on, install it from the built-in [Marketplace](https://www.home-assistant.io/integrations/marketplace/), which replaced HACS.
 
-1. In HACS, open the menu and select **Custom repositories**. Add `https://github.com/minyfly/ha-drive-notes` with the type **Integration**.
-2. Download **Drive Notes** and restart Home Assistant. For a beta, turn on pre-releases for this repository in HACS.
+1. Go to **Settings > Marketplace** and select **Add from link**. Enter `https://github.com/minyfly/ha-drive-notes` and select **Add**. If you haven't connected a GitHub account yet, Home Assistant asks you to.
+2. Open **Drive Notes** in the list and select **Install**. Restart Home Assistant if it asks you to.
 3. Go to **Settings > Devices & services > Add integration** and select **Drive Notes**.
 4. Upload the JSON key file, then paste the link of your notes folder.
 5. Delete the downloaded key file.
+
+On Home Assistant 2026.10, use [HACS](https://www.hacs.xyz/) for steps 1 and 2: add the same address under **Custom repositories** with the type **Integration**, download **Drive Notes** and restart Home Assistant.
+
+To get beta versions, turn on the **Pre-release** switch for Drive Notes. It is on the repository's device page, under **Settings > Devices & services > Marketplace**, and has to be enabled there first.
 
 ## Show a note
 
