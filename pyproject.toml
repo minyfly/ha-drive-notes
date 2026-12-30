@@ -19,6 +19,8 @@ constraint-dependencies = ["habluetooth==7.1.2"]
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+# The fake Google Drive is shared with tools/dev_ha.py.
+pythonpath = ["tools"]
 
 [tool.ruff.lint.isort]
 combine-as-imports = true

@@ -1,11 +1,10 @@
 """The Drive client."""
 
 import pytest
+from fake_drive import EMAIL, FOLDER_ID, KEY, KEY_FILE
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from custom_components.drive_notes import api
-
-from .conftest import EMAIL, FOLDER_ID, KEY, KEY_FILE
 
 
 @pytest.fixture

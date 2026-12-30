@@ -12,7 +12,7 @@ In `custom_components/drive_notes/`:
 - `sensor.py`, `binary_sensor.py` and `services.py`: entities and actions.
 - `config_flow.py` and `diagnostics.py`: setup screens and the diagnostics download.
 
-Tests use the fake Google Drive in `tests/conftest.py` and never contact Google.
+Tests use the fake Google Drive in `tools/fake_drive.py` and never contact Google.
 
 ## Commands
 
@@ -21,6 +21,14 @@ uv sync --locked
 uv run pytest -n auto
 uv run ruff check .
 ```
+
+To try changes in a real Home Assistant with the same fake Drive:
+
+```sh
+uv run tools/dev_ha.py
+```
+
+It prints two addresses: the notes dashboard, and a control page for editing notes and causing problems (offline, slow, lagging file list, trashed or replaced files). Everything in it is made up and deleted when it stops.
 
 Both checks must pass before a commit. Home Assistant's test tools need macOS or Linux.
 

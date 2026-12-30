@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from unittest.mock import patch
 
 import pytest
+from fake_drive import EMAIL, FOLDER_ID, KEY, KEY_FILE
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -17,8 +18,6 @@ from custom_components.drive_notes.const import (
     DOMAIN,
 )
 from custom_components.drive_notes.diagnostics import async_get_config_entry_diagnostics
-
-from .conftest import EMAIL, FOLDER_ID, KEY, KEY_FILE
 
 LINK = f"https://drive.google.com/drive/folders/{FOLDER_ID}?usp=sharing"
 UPLOAD = {"key_file": "0123456789abcdef0123456789abcdef"}
