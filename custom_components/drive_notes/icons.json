@@ -1,0 +1,14 @@
+{
+  "entity": {
+    "sensor": {
+      "note": {
+        "default": "mdi:note-text-outline"
+      }
+    }
+  },
+  "services": {
+    "refresh": {
+      "service": "mdi:refresh"
+    }
+  }
+}
