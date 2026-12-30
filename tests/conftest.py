@@ -67,7 +67,9 @@ class FakeGoogle:
     requests: list[str] = field(default_factory=list)
     tokens: int = 0
 
-    def add(self, file_id: str, name: str, text: str | bytes = "text", **kwargs) -> None:
+    def add(
+        self, file_id: str, name: str, text: str | bytes = "text", **kwargs
+    ) -> None:
         data = text if isinstance(text, bytes) else text.encode()
         self.files[file_id] = FakeFile(name, data, **kwargs)
 
@@ -150,9 +152,12 @@ def google(aioclient_mock: AiohttpClientMocker) -> FakeGoogle:
 
 @pytest.fixture
 def entry(
-    hass: HomeAssistant, enable_custom_integrations: None, google: FakeGoogle
+    hass: HomeAssistant,
+    hass_storage: dict,
+    enable_custom_integrations: None,
+    google: FakeGoogle,
 ) -> MockConfigEntry:
-    """A configured integration that has not been started."""
+    """A configured integration that has not been started. Its cache stays in memory."""
     config_entry = MockConfigEntry(
         domain=DOMAIN,
         title="Drive Notes",
