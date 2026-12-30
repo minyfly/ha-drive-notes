@@ -1,0 +1,31 @@
+# Secrets: ignore every JSON file, then allow only the ones the integration needs.
+*.json
+!/hacs.json
+!/custom_components/drive_notes/manifest.json
+!/custom_components/drive_notes/strings.json
+!/custom_components/drive_notes/icons.json
+!/custom_components/drive_notes/translations/*.json
+*.pem
+*.p12
+*.key
+.env
+.env.*
+
+# Local build spec (contains the owner's setup details)
+/docs/SPEC.md
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# OS and editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.claude/
+.vscode/
+.idea/
