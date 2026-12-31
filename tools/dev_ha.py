@@ -86,6 +86,10 @@ MORE_VIEWS = """
             show_updated: false
             grid_options: {{columns: 6}}
           - type: custom:drive-notes-card
+            entity: sensor.drive_notes_checklist
+            title: No Edit button
+            editable: false
+          - type: custom:drive-notes-card
             entity: sensor.drive_notes_does_not_exist
             grid_options: {{columns: 6}}
           - type: markdown

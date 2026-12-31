@@ -1,13 +1,13 @@
 # Drive Notes for Home Assistant
 
-Shows markdown notes from one Google Drive folder on a Home Assistant dashboard.
+Shows markdown notes from one Google Drive folder on a Home Assistant dashboard, and lets you edit them there.
 
 - Each `.md` file in the folder is one note and one sensor. To add a note, add a file and a card.
 - An edit in Drive normally shows on the dashboard in under a minute.
 - Home Assistant only makes outgoing connections. No public URL is needed.
 - If Google Drive can't be reached, the last text stays on the dashboard, even after a restart.
 
-**Status: read-only.** Editing notes from a card is planned.
+**Status: beta.** Editing is new in the 0.2.0 betas. Version 0.1.0 only shows notes.
 
 ## Google setup (once)
 
@@ -43,11 +43,12 @@ type: custom:drive-notes-card
 entity: sensor.drive_notes_weekly_menu
 title: Weekly Menu      # optional, the note's name by default; "" hides it
 show_updated: true      # optional, shows when the note was last changed
+editable: true          # optional, false hides the Edit button
 ```
 
 The card comes with the integration, so there is nothing else to download or add. If a dashboard says the card doesn't exist right after an update, reload the page or restart the app.
 
-A standard Markdown card works too:
+A standard Markdown card can show a note too, but not edit it:
 
 ```yaml
 type: markdown
@@ -57,6 +58,17 @@ content: |
 ```
 
 Templates inside a note are shown as written; Home Assistant doesn't run them.
+
+### Edit a note
+
+Select **Edit** on the card. The editor opens with the newest text from Drive, and **Save** writes it back to the same file.
+
+- If the file changed in Drive while you were editing, nothing is overwritten. You see both versions and choose: copy your text, load the latest one, or save yours anyway.
+- Unsaved text is kept in that browser or app until you save or discard it, also after a failed save, the back button or a reload. The card then shows **Continue editing**.
+- Notes of up to 64 KB can be saved. Line endings stay as they were in the file.
+- There is no Edit button while Drive can't be reached, or if the service account can only view the file.
+
+`editable: false` only hides the button on that card, for example on a wall display. It is not a security setting: every Home Assistant user who is allowed to control the note's sensor can change the note.
 
 ### Which files count
 
@@ -88,7 +100,8 @@ Drive is checked every 15 seconds. You can change that in the integration's opti
 
 - Home Assistant stores the key in its own configuration, so the key is also in your Home Assistant backups. The same goes for the last copy of each note.
 - If the key leaks, delete it in Google Cloud. Home Assistant then asks for a new one, and your notes and sensors stay as they are.
-- Everyone who can sign in to your Home Assistant can read the notes.
+- Everyone who can sign in to your Home Assistant can read the notes, and normally also edit them.
+- Note text is not stored in Home Assistant's history database.
 - The diagnostics download leaves out the key, the account's email address, folder and file IDs, file names and note text.
 
 ## Development
