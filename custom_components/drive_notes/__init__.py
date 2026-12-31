@@ -12,14 +12,16 @@ from .const import DOMAIN
 from .coordinator import DriveNotesConfigEntry, DriveNotesCoordinator
 from .services import async_setup_services
 from .store import NoteStore
+from .websocket import async_setup_websocket
 
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the actions and the card."""
+    """Register the actions, the card and the commands it uses."""
     async_setup_services(hass)
+    async_setup_websocket(hass)
     await async_setup_card(hass)
     return True
 

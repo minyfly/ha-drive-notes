@@ -18,6 +18,7 @@ import jwt
 
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 FILES_URL = "https://www.googleapis.com/drive/v3/files"
+UPLOAD_URL = "https://www.googleapis.com/upload/drive/v3/files"
 SCOPE = "https://www.googleapis.com/auth/drive"
 FOLDER_MIME = "application/vnd.google-apps.folder"
 FILE_FIELDS = (
@@ -171,7 +172,7 @@ def _error(status: int, body: bytes) -> DriveError:
 
 
 class DriveClient:
-    """Read one shared folder as a service account."""
+    """Read and change the files of one shared folder as a service account."""
 
     def __init__(self, session: aiohttp.ClientSession, key: dict[str, str]) -> None:
         self._session = session
@@ -226,15 +227,32 @@ class DriveClient:
                 "Google Drive sent an unreadable response."
             ) from err
 
-    async def _get(self, url: str, params: dict[str, str]) -> bytes:
+    @staticmethod
+    def _parse_file(item: dict[str, Any]) -> DriveFile:
+        return DriveFile(
+            id=item["id"],
+            name=item["name"],
+            md5=item["md5Checksum"],
+            size=int(item.get("size", 0)),
+            modified=item["modifiedTime"],
+            can_edit=item.get("capabilities", {}).get("canEdit", False),
+        )
+
+    async def _call(
+        self, method: str, url: str, params: dict[str, str], data: bytes | None = None
+    ) -> bytes:
         fresh = False
         if time.time() > self._token_expires - 60:
             await self.authenticate()
             fresh = True
         while True:
             headers = {"Authorization": f"Bearer {self._token}"}
+            kwargs: dict[str, Any] = {"params": params, "headers": headers}
+            if data is not None:
+                headers["Content-Type"] = "text/markdown; charset=utf-8"
+                kwargs["data"] = data
             try:
-                return await self._send("GET", url, params=params, headers=headers)
+                return await self._send(method, url, **kwargs)
             except DriveAuthError:
                 # Google can end a token early. Only a refused new one means a bad key.
                 if fresh:
@@ -245,7 +263,8 @@ class DriveClient:
     async def get_folder(self, folder_id: str) -> DriveFolder:
         """Check that the folder exists, is shared and is not in the trash."""
         data = self._parse(
-            await self._get(
+            await self._call(
+                "GET",
                 f"{FILES_URL}/{folder_id}",
                 {"fields": "name,mimeType,trashed,capabilities/canEdit"},
             )
@@ -268,16 +287,9 @@ class DriveClient:
             "fields": f"nextPageToken,files({FILE_FIELDS})",
         }
         while True:
-            page = self._parse(await self._get(FILES_URL, params))
+            page = self._parse(await self._call("GET", FILES_URL, params))
             files.extend(
-                DriveFile(
-                    id=item["id"],
-                    name=item["name"],
-                    md5=item["md5Checksum"],
-                    size=int(item.get("size", 0)),
-                    modified=item["modifiedTime"],
-                    can_edit=item.get("capabilities", {}).get("canEdit", False),
-                )
+                self._parse_file(item)
                 for item in page.get("files", [])
                 if "md5Checksum" in item
             )
@@ -287,4 +299,42 @@ class DriveClient:
 
     async def download(self, file_id: str) -> bytes:
         """Return a file's content."""
-        return await self._get(f"{FILES_URL}/{file_id}", {"alt": "media"})
+        return await self._call("GET", f"{FILES_URL}/{file_id}", {"alt": "media"})
+
+    async def find_file(self, file_id: str, folder_id: str) -> DriveFile | None:
+        """Look up a file. None if it is gone, in the trash or outside the folder.
+
+        Drive accepts uploads to files in the trash, so check this before saving.
+        """
+        try:
+            item = self._parse(
+                await self._call(
+                    "GET",
+                    f"{FILES_URL}/{file_id}",
+                    {"fields": f"{FILE_FIELDS},trashed,parents"},
+                )
+            )
+        except DriveNotFoundError:
+            return None
+        if (
+            item.get("trashed")
+            or folder_id not in item.get("parents", [])
+            or "md5Checksum" not in item
+        ):
+            return None
+        return self._parse_file(item)
+
+    async def upload(self, file_id: str, data: bytes) -> DriveFile:
+        """Replace a file's content and keep its ID."""
+        body = await self._call(
+            "PATCH",
+            f"{UPLOAD_URL}/{file_id}",
+            {"uploadType": "media", "fields": FILE_FIELDS},
+            data,
+        )
+        try:
+            return self._parse_file(self._parse(body))
+        except KeyError as err:
+            raise DriveUnavailableError(
+                "Google Drive sent an unreadable response."
+            ) from err

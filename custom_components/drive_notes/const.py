@@ -17,3 +17,5 @@ MAX_NOTE_BYTES = 64 * 1024
 POLLS_UNTIL_REMOVED = 2
 POLLS_UNTIL_DUPLICATE = 2
 KEEP_REMOVED = timedelta(days=7)
+# How long after a save the file list may still show the file as it was before.
+LISTING_LAG = timedelta(minutes=1)

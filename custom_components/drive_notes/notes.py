@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import codecs
 import hashlib
 from dataclasses import asdict, dataclass, fields
 from datetime import datetime
@@ -11,6 +12,7 @@ from uuid import uuid4
 from .api import DriveFile
 from .const import (
     KEEP_REMOVED,
+    LISTING_LAG,
     MAX_NOTE_BYTES,
     POLLS_UNTIL_DUPLICATE,
     POLLS_UNTIL_REMOVED,
@@ -43,6 +45,29 @@ def is_note(name: str) -> bool:
         and not lower.startswith((".", "_"))
         and lower not in IGNORED_NAMES
     )
+
+
+def checksum(data: bytes) -> str:
+    """Return the same checksum that Drive reports for a file."""
+    return hashlib.md5(data, usedforsecurity=False).hexdigest()
+
+
+def decode(data: bytes) -> str:
+    """Return a file's text, without the invisible mark some editors put first."""
+    return data.decode("utf-8-sig")
+
+
+def encode_like(text: str, original: bytes) -> bytes:
+    """Encode edited text with the line endings and the mark of the original file.
+
+    Text boxes in browsers turn every line ending into a plain line feed.
+    """
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    windows = original.count(b"\r\n")
+    if windows * 2 > original.count(b"\n"):
+        text = text.replace("\n", "\r\n")
+    mark = codecs.BOM_UTF8 if original.startswith(codecs.BOM_UTF8) else b""
+    return mark + text.encode()
 
 
 @dataclass(slots=True)
@@ -95,6 +120,8 @@ class NoteBook:
         )
         self.notes: dict[str, Note] = {note.key: note for note in loaded}
         self._pending_duplicates: dict[str, int] = {}
+        # Per file ID: the checksums from before a save, and until when to skip them.
+        self._outdated: dict[str, dict[str, datetime]] = {}
 
     def as_list(self) -> list[dict[str, Any]]:
         """Return the notes in a form that can be saved."""
@@ -149,6 +176,8 @@ class NoteBook:
                 note.modified = file.modified
                 if note.problem == PROBLEM_DOWNLOAD:
                     note.problem = note.problem_since = None
+            elif self._is_outdated(file, now):
+                pass
             elif file.size > MAX_NOTE_BYTES:
                 self._set_problem(note, file, file.md5, PROBLEM_TOO_LARGE)
             else:
@@ -185,7 +214,30 @@ class NoteBook:
         self._pending_duplicates = pending
         return added
 
+    def _is_outdated(self, file: DriveFile, now: datetime) -> bool:
+        """Return True if the listing still shows a file as it was before a save."""
+        until = self._outdated.get(file.id, {}).get(file.md5)
+        return until is not None and now < until
+
+    def set_saved(
+        self, note: Note, file: DriveFile, data: bytes, replaced: str, now: datetime
+    ) -> None:
+        """Store what was just saved. `replaced` is the checksum from before."""
+        outdated = self._outdated.setdefault(file.id, {})
+        outdated[replaced] = now + LISTING_LAG
+        note.file_id = file.id
+        note.filename = file.name
+        note.can_edit = file.can_edit
+        note.missing_polls = 0
+        note.removed_at = None
+        self.set_content(note, file, data)
+        assert note.md5 is not None
+        outdated.pop(note.md5, None)
+
     def _forget_old(self, now: datetime) -> None:
+        for file_id, checksums in list(self._outdated.items()):
+            if all(until <= now for until in checksums.values()):
+                del self._outdated[file_id]
         for note in list(self.notes.values()):
             if (
                 note.removed_at is not None
@@ -203,12 +255,12 @@ class NoteBook:
     def set_content(self, note: Note, file: DriveFile, data: bytes) -> None:
         """Store downloaded content."""
         # Hash the download itself: the file may have changed since the listing.
-        md5 = hashlib.md5(data, usedforsecurity=False).hexdigest()
+        md5 = checksum(data)
         if len(data) > MAX_NOTE_BYTES:
             self._set_problem(note, file, md5, PROBLEM_TOO_LARGE)
             return
         try:
-            text = data.decode("utf-8-sig")
+            text = decode(data)
         except UnicodeDecodeError:
             self._set_problem(note, file, md5, PROBLEM_NOT_UTF8)
             return
