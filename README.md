@@ -7,7 +7,7 @@ Shows markdown notes from one Google Drive folder on a Home Assistant dashboard,
 - Home Assistant only makes outgoing connections. No public URL is needed.
 - If Google Drive can't be reached, the last text stays on the dashboard, even after a restart.
 
-**Status: beta.** Editing is new in the 0.2.0 betas. Version 0.1.0 only shows notes.
+Editing needs version 0.2.0 or newer. Version 0.1.0 only shows notes.
 
 ## Google setup (once)
 
