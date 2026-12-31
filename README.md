@@ -32,7 +32,7 @@ Needs Home Assistant 2026.10 or newer. From 2026.11 on, install it from the buil
 
 On Home Assistant 2026.10, use [HACS](https://www.hacs.xyz/) for steps 1 and 2: add the same address under **Custom repositories** with the type **Integration**, download **Drive Notes** and restart Home Assistant.
 
-To get beta versions, turn on the **Pre-release** switch for Drive Notes. It is on the repository's device page, under **Settings > Devices & services > Marketplace**, and has to be enabled there first.
+To get beta versions, open **Drive Notes** in the Marketplace and select **Include pre-releases** in the three-dot menu. That also checks for new versions right away. Otherwise Home Assistant checks only every 48 hours; **Refresh information** in the same menu checks now.
 
 ## Show a note
 
