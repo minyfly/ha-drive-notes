@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
+from unittest.mock import patch
 
 import aiohttp
 import pytest
@@ -15,6 +17,15 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 )
 
 from custom_components.drive_notes.const import CONF_FOLDER_ID, CONF_KEY, DOMAIN
+
+
+@pytest.fixture(autouse=True)
+def frontend(tmp_path: Path):
+    """HA's own pages are a large package the tests don't need."""
+    with patch(
+        "homeassistant.components.frontend._frontend_root", return_value=tmp_path
+    ):
+        yield
 
 
 @pytest.fixture

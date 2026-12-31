@@ -66,14 +66,32 @@ lovelace:
 """
 
 CARD = """
-      - type: markdown
-        title: {title}
-        content: |
-          {{{{ state_attr('{entity}', 'content') }}}}
-          {{% if not is_state_attr('{entity}', 'status', 'ok') %}}
+      - type: custom:drive-notes-card
+        entity: {entity}
+"""
 
-          *{{{{ state_attr('{entity}', 'status_message') }}}}*
-          {{% endif %}}
+# The other card options, and HA's own Markdown card to compare with.
+MORE_VIEWS = """
+  - title: Sections
+    type: sections
+    sections:
+      - cards:
+          - type: custom:drive-notes-card
+            entity: sensor.drive_notes_long_note
+            title: Fixed height
+            grid_options: {{columns: 12, rows: 4}}
+          - type: custom:drive-notes-card
+            entity: sensor.drive_notes_weekly_menu
+            title: ""
+            show_updated: false
+            grid_options: {{columns: 6}}
+          - type: custom:drive-notes-card
+            entity: sensor.drive_notes_does_not_exist
+            grid_options: {{columns: 6}}
+          - type: markdown
+            title: HA's Markdown card
+            content: |
+              {{{{ state_attr('sensor.drive_notes_weekly_menu', 'content') }}}}
 """
 
 NOTES: dict[str, str | bytes] = {
@@ -106,14 +124,13 @@ def make_config(config: Path, port: int) -> None:
     (config / "configuration.yaml").write_text(CONFIGURATION.format(port=port))
     cards = "".join(
         CARD.format(
-            title=name.removesuffix(".md"),
             entity="sensor.drive_notes_"
             + name.removesuffix(".md").lower().replace(" ", "_"),
         )
         for name in NOTES
     )
     (config / "notes.yaml").write_text(
-        f"title: Notes\nviews:\n  - title: Notes\n    cards:{cards}"
+        f"title: Notes\nviews:\n  - title: Notes\n    cards:{cards}{MORE_VIEWS.format()}"
     )
 
 

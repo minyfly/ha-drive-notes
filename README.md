@@ -36,17 +36,24 @@ To get beta versions, turn on the **Pre-release** switch for Drive Notes. It is 
 
 ## Show a note
 
-`Weekly Menu.md` becomes `sensor.drive_notes_weekly_menu`. Show it with a standard Markdown card:
+`Weekly Menu.md` becomes `sensor.drive_notes_weekly_menu`. On your dashboard, select **Add card** and pick **Drive Notes**, or use YAML:
+
+```yaml
+type: custom:drive-notes-card
+entity: sensor.drive_notes_weekly_menu
+title: Weekly Menu      # optional, the note's name by default; "" hides it
+show_updated: true      # optional, shows when the note was last changed
+```
+
+The card comes with the integration, so there is nothing else to download or add. If a dashboard says the card doesn't exist right after an update, reload the page or restart the app.
+
+A standard Markdown card works too:
 
 ```yaml
 type: markdown
 title: Weekly Menu
 content: |
   {{ state_attr('sensor.drive_notes_weekly_menu', 'content') }}
-  {% if is_state_attr('sensor.drive_notes_weekly_menu', 'status', 'stale') %}
-
-  *Can't reach Drive. Showing the last saved version.*
-  {% endif %}
 ```
 
 Templates inside a note are shown as written; Home Assistant doesn't run them.

@@ -3,7 +3,7 @@
   "name": "Drive Notes",
   "codeowners": ["@minyfly"],
   "config_flow": true,
-  "dependencies": ["file_upload"],
+  "dependencies": ["file_upload", "frontend", "http"],
   "documentation": "https://github.com/minyfly/ha-drive-notes",
   "integration_type": "service",
   "iot_class": "cloud_polling",

@@ -10,6 +10,7 @@ In `custom_components/drive_notes/`:
 - `notes.py`: the rules that turn a folder listing into notes. No Home Assistant imports, so it can be tested on its own.
 - `coordinator.py` and `store.py`: polling, and the saved copy that survives a restart without Drive.
 - `sensor.py`, `binary_sensor.py` and `services.py`: entities and actions.
+- `card.py` and `frontend/drive-notes-card.js`: the dashboard card, in plain JavaScript with no build step. Restart Home Assistant after changing it.
 - `config_flow.py` and `diagnostics.py`: setup screens and the diagnostics download.
 
 Tests use the fake Google Drive in `tools/fake_drive.py` and never contact Google.
